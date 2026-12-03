@@ -21,6 +21,12 @@ namespace SchoolPortal {
         editingId: number | null = null;
         form: CourseForm = CourseController.emptyForm();
 
+        /** Text typed in the search box (filters the list in courses.html). */
+        searchText = '';
+
+        /** 1..10, used to draw the credit "pips" in courses.html. */
+        readonly creditScale: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
         constructor(
             private readonly courseService: CourseService,
             authService: AuthService,
@@ -58,6 +64,11 @@ namespace SchoolPortal {
                 .finally(() => {
                     this.loading = false;
                 });
+        }
+
+        /** Sum of credits across all courses (shown in the page header). */
+        totalCredits(): number {
+            return this.courses.reduce((sum, course) => sum + course.credits, 0);
         }
 
         // ----- form helpers -----

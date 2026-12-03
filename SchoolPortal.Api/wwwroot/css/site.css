@@ -1,17 +1,801 @@
+/* =====================================================================
+   School Portal - styles
+   Look: school timetable / room signs. Ink navy + signage type (Bahnschrift,
+   built into Windows). No external CSS framework, nothing from a CDN.
+   ===================================================================== */
+
+:root {
+    --ink: #1F2B5C;
+    --ink-deep: #172146;
+    --ink-soft: #E8EBF4;
+    --paper: #F6F7FA;
+    --surface: #FFFFFF;
+    --rule: #DCE0E9;
+    --text: #1A1F2E;
+    --slate: #59627A;
+
+    --teacher: #2E7D5B;
+    --teacher-bg: #E3F1EA;
+    --student: #7A4E0C;
+    --student-bg: #FBEFD9;
+    --danger: #B42318;
+    --danger-bg: #FDECEA;
+    --success: #2E7D5B;
+    --success-bg: #E3F1EA;
+    --focus: #4C6FFF;
+
+    --font-sign: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --font-sign-narrow: "Bahnschrift SemiCondensed", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
 body {
-    background: #f5f6f8;
+    margin: 0;
 }
 
-.auth-card {
-    max-width: 440px;
+body {
+    background: var(--paper);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-sign);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--ink);
+}
+
+a {
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font: 600 14px/1 var(--font-body);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: var(--ink);
+    color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--ink-deep);
+}
+
+.btn-secondary {
+    background: var(--surface);
+    border-color: var(--rule);
+    color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    border-color: var(--slate);
+}
+
+.btn-quiet-light {
+    background: transparent;
+    border-color: rgba(255, 255, 255, .35);
+    color: #fff;
+    min-height: 32px;
+    padding: 0 12px;
+}
+
+.btn-quiet-light:hover {
+    border-color: #fff;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-link {
+    background: none;
+    border: 0;
+    padding: 4px 6px;
+    font: 600 13px/1 var(--font-body);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+}
+
+.btn-link:hover {
+    background: var(--ink-soft);
+}
+
+.btn-link.danger {
+    color: var(--danger);
+}
+
+.btn-link.danger:hover {
+    background: var(--danger-bg);
+}
+
+/* ---------- Forms ---------- */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.field .hint {
+    font-size: 12px;
+    color: var(--slate);
+    font-weight: 400;
+}
+
+.input,
+.select,
+.textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    font: 15px/1.4 var(--font-body);
+}
+
+.textarea {
+    min-height: 72px;
+    resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+    border-color: var(--ink);
+    outline: 2px solid var(--ink-soft);
+    outline-offset: 0;
+}
+
+.input.ng-invalid.ng-touched,
+.select.ng-invalid.ng-touched {
+    border-color: var(--danger);
+}
+
+.field-error {
+    font-size: 12px;
+    color: var(--danger);
+}
+
+/* ---------- Messages ---------- */
+
+.notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    margin-bottom: 16px;
+    border-left: 4px solid;
+}
+
+.notice-error {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    color: #7A1A12;
+}
+
+.notice-success {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #1D5A40;
+}
+
+.notice-info {
+    background: var(--student-bg);
+    border-color: #C9821F;
+    color: var(--student);
+}
+
+/* =====================================================================
+   Login / Register: split screen
+   ===================================================================== */
+
+.auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(280px, 5fr) 7fr;
+}
+
+.auth-brand {
+    position: relative;
+    background: var(--ink);
+    color: #fff;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+/* faint timetable grid behind the brand panel */
+.auth-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+    background-size: 100% 56px, 20% 100%;
+    pointer-events: none;
+}
+
+.auth-brand > * {
+    position: relative;
+}
+
+.auth-brand .brand-mark {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    background: #fff;
+    color: var(--ink);
+}
+
+.auth-title {
+    font-family: var(--font-sign);
+    font-weight: 700;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: #fff;
+    margin: 0 0 16px;
+}
+
+.auth-lead {
+    max-width: 30ch;
+    font-size: 17px;
+    color: rgba(255, 255, 255, .8);
+    margin: 0;
+}
+
+.auth-roles {
+    display: grid;
+    gap: 10px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.auth-roles div {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+}
+
+.auth-roles .role-chip {
+    min-width: 72px;
+    justify-content: center;
+}
+
+.auth-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-form h2 {
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+.auth-form .sub {
+    color: var(--slate);
+    margin: 0 0 28px;
+}
+
+.auth-switch {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--slate);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+}
+
+/* role picker on the register page */
+.role-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.role-option {
+    position: relative;
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    cursor: pointer;
+}
+
+.role-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.role-option strong {
+    display: block;
+    font-family: var(--font-sign);
+    font-size: 16px;
+    color: var(--ink);
+}
+
+.role-option span {
+    font-size: 12px;
+    color: var(--slate);
+}
+
+.role-option.selected {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    background: var(--ink-soft);
+}
+
+.role-option:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* =====================================================================
+   Top bar
+   ===================================================================== */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 32px;
+    background: var(--ink);
+    color: #fff;
+}
+
+.topbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: var(--font-sign);
+    font-weight: 600;
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+.brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-sign);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .15);
+    font-family: var(--font-sign);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.topbar-name {
+    font-size: 14px;
+}
+
+.role-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-family: var(--font-sign);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.role-teacher {
+    background: var(--teacher-bg);
+    color: var(--teacher);
+}
+
+.role-student {
+    background: var(--student-bg);
+    color: var(--student);
+}
+
+/* =====================================================================
+   Courses page
+   ===================================================================== */
+
+.page {
+    max-width: 1080px;
     margin: 0 auto;
+    padding: 36px 32px 64px;
 }
 
-.course-table td,
-.course-table th {
-    vertical-align: middle;
+.page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
 }
 
-.actions-col {
-    width: 160px;
+.page-head h1 {
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.page-summary {
+    margin: 6px 0 0;
+    color: var(--slate);
+}
+
+.page-summary strong {
+    color: var(--text);
+}
+
+.page-tools {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search {
+    position: relative;
+}
+
+.search .input {
+    width: 260px;
+    padding-left: 34px;
+}
+
+.search svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--slate);
+}
+
+/* ---------- Add / edit form panel ---------- */
+
+.form-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ink);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    animation: panel-in .18s ease-out;
+}
+
+.form-panel h2 {
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr 140px;
+    gap: 0 16px;
+}
+
+.form-grid .span-all {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+@keyframes panel-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- Course list (a ruled register, not a pile of cards) ---------- */
+
+.course-list {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.course-list-head,
+.course-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 190px 130px;
+    gap: 20px;
+    align-items: center;
+    padding: 16px 20px;
+}
+
+.course-list.read-only .course-list-head,
+.course-list.read-only .course-row {
+    grid-template-columns: 120px 1fr 190px;
+}
+
+.course-list-head {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate);
+}
+
+.course-row + .course-row {
+    border-top: 1px solid var(--rule);
+}
+
+.course-row:hover {
+    background: #FAFBFD;
+}
+
+/* the room-sign style course code */
+.code-tag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-sign-narrow);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: .03em;
+    line-height: 1;
+}
+
+.course-title {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.course-desc {
+    margin: 2px 0 0;
+    color: var(--slate);
+    font-size: 14px;
+    max-width: 60ch;
+}
+
+.course-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--slate);
+}
+
+/* credits shown as 10 pips, like a timetable slot count */
+.credits {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pips {
+    display: flex;
+    gap: 3px;
+}
+
+.pip {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    background: var(--ink-soft);
+}
+
+.pip.on {
+    background: var(--ink);
+}
+
+.credits-label {
+    font-size: 13px;
+    color: var(--slate);
+}
+
+.credits-label strong {
+    font-family: var(--font-sign);
+    font-size: 15px;
+    color: var(--text);
+}
+
+.row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+/* ---------- Empty / loading ---------- */
+
+.empty {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--slate);
+}
+
+.empty h2 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.empty p {
+    margin: 0 0 18px;
+}
+
+.loading {
+    padding: 32px 20px;
+    color: var(--slate);
+}
+
+/* =====================================================================
+   Small screens
+   ===================================================================== */
+
+@media (max-width: 860px) {
+    .auth {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand {
+        padding: 32px 24px;
+        gap: 24px;
+    }
+
+    .auth-roles {
+        display: none;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .course-list-head {
+        display: none;
+    }
+
+    .course-row,
+    .course-list.read-only .course-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .row-actions {
+        justify-content: flex-start;
+    }
+
+    .search .input {
+        width: 100%;
+    }
+
+    .page-tools {
+        width: 100%;
+    }
+
+    .search {
+        flex: 1;
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        padding: 10px 16px;
+    }
+
+    .topbar-name,
+    .avatar {
+        display: none;
+    }
+
+    .page {
+        padding: 24px 16px 48px;
+    }
+
+    .page-head h1 {
+        font-size: 32px;
+    }
+
+    .page-tools {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .field-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-panel {
+        animation: none;
+    }
 }

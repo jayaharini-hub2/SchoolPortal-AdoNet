@@ -124,6 +124,23 @@ describe('CourseController', () => {
         expect(page.vm.showForm).toBe(false);
     });
 
+    // ---------- Search and totals ----------
+
+    it('shows the total credits and filters rows with the search box', () => {
+        loginAs('Student');
+        $httpBackend.expectGET('/api/courses').respond(200, sampleCourses);
+        const page = renderCoursesPage();
+
+        expect(page.vm.totalCredits()).toBe(7);   // 3 + 4
+
+        page.vm.searchText = 'data';
+        $rootScope.$digest();
+
+        const rows = page.el.querySelectorAll('.course-row');
+        expect(rows.length).toBe(1);
+        expect(rows[0].textContent).toContain('CS102');
+    });
+
     // ---------- Teacher CRUD flows ----------
 
     it('TEACHER save() creates a course and reloads the list', () => {

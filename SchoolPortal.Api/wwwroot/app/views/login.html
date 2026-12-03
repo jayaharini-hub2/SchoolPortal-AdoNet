@@ -1,29 +1,43 @@
-<div class="card auth-card shadow-sm">
-    <div class="card-body p-4">
-        <h3 class="mb-3">Login</h3>
+<div class="auth">
+    <aside class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <div>
+            <h1 class="auth-title">School Portal</h1>
+            <p class="auth-lead">Every course on offer, with codes, credits and who teaches them.</p>
+        </div>
+        <div class="auth-roles">
+            <div><span class="role-chip role-student">Student</span> Browse the course list</div>
+            <div><span class="role-chip role-teacher">Teacher</span> Add, edit and remove courses</div>
+        </div>
+    </aside>
 
-        <div class="alert alert-success" id="loginInfo" ng-if="vm.infoMessage">{{ vm.infoMessage }}</div>
-        <div class="alert alert-danger" id="loginError" ng-if="vm.errorMessage">{{ vm.errorMessage }}</div>
+    <section class="auth-main">
+        <form class="auth-form" name="loginForm" ng-submit="loginForm.$valid && vm.login()" novalidate>
+            <h2>Log in</h2>
+            <p class="sub">Use the email you registered with.</p>
 
-        <form name="loginForm" ng-submit="loginForm.$valid && vm.login()" novalidate>
-            <div class="mb-3">
-                <label class="form-label" for="email">Email</label>
-                <input class="form-control" id="email" name="email" type="email"
+            <div class="notice notice-success" id="loginInfo" ng-if="vm.infoMessage" role="status">{{ vm.infoMessage }}</div>
+            <div class="notice notice-error" id="loginError" ng-if="vm.errorMessage" role="alert">{{ vm.errorMessage }}</div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="username"
                        ng-model="vm.credentials.email" required />
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="password">Password</label>
-                <input class="form-control" id="password" name="password" type="password"
+            <div class="field">
+                <label for="password">Password</label>
+                <input class="input" id="password" name="password" type="password" autocomplete="current-password"
                        ng-model="vm.credentials.password" required />
             </div>
-            <button class="btn btn-primary w-100" id="loginBtn" type="submit"
-                    ng-disabled="loginForm.$invalid || vm.loading">
-                {{ vm.loading ? 'Logging in...' : 'Login' }}
-            </button>
-        </form>
 
-        <p class="mt-3 mb-0 text-center">
-            No account? <a href="#!/register" id="goToRegister">Register here</a>
-        </p>
-    </div>
+            <button class="btn btn-primary btn-block" id="loginBtn" type="submit"
+                    ng-disabled="loginForm.$invalid || vm.loading">
+                {{ vm.loading ? 'Logging in…' : 'Log in' }}
+            </button>
+
+            <p class="auth-switch">
+                New here? <a href="#!/register" id="goToRegister">Create an account</a>
+            </p>
+        </form>
+    </section>
 </div>
