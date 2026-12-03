@@ -1,0 +1,33 @@
+# ---- Visual Studio / .NET ----
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+publish/
+PublishProfiles/*.pubxml.user
+
+# ---- Secrets (never commit these) ----
+appsettings.*.local.json
+*.pfx
+
+# ---- Node / Karma ----
+node_modules/
+npm-debug.log*
+coverage/
+
+# ---- OS ----
+Thumbs.db
+.DS_Store
