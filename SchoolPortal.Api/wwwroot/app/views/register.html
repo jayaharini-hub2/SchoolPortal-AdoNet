@@ -1,49 +1,88 @@
-<div class="card auth-card shadow-sm">
-    <div class="card-body p-4">
-        <h3 class="mb-3">Create an account</h3>
+<div class="auth">
+    <aside class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <div>
+            <h1 class="auth-title">School Portal</h1>
+            <p class="auth-lead">Create an account to see the course list. Teachers can also manage it.</p>
+        </div>
+        <div class="auth-roles">
+            <div><span class="role-chip role-student">Student</span> Browse the course list</div>
+            <div><span class="role-chip role-teacher">Teacher</span> Add, edit and remove courses</div>
+        </div>
+    </aside>
 
-        <div class="alert alert-danger" id="registerError" ng-if="vm.errorMessage">{{ vm.errorMessage }}</div>
+    <section class="auth-main">
+        <form class="auth-form" name="registerForm" ng-submit="registerForm.$valid && vm.register()" novalidate>
+            <h2>Create account</h2>
+            <p class="sub">It takes less than a minute.</p>
 
-        <form name="registerForm" ng-submit="registerForm.$valid && vm.register()" novalidate>
-            <div class="mb-3">
-                <label class="form-label" for="name">Name</label>
-                <input class="form-control" id="name" name="name" type="text"
+            <div class="notice notice-error" id="registerError" ng-if="vm.errorMessage" role="alert">{{ vm.errorMessage }}</div>
+
+            <div class="field">
+                <label>I am a</label>
+                <div class="role-picker" role="radiogroup">
+                    <label class="role-option" ng-class="{ selected: vm.account.designation === 'Student' }">
+                        <input type="radio" name="designation" id="roleStudent" value="Student"
+                               ng-model="vm.account.designation" required />
+                        <strong>Student</strong>
+                        <span>View courses</span>
+                    </label>
+                    <label class="role-option" ng-class="{ selected: vm.account.designation === 'Teacher' }">
+                        <input type="radio" name="designation" id="roleTeacher" value="Teacher"
+                               ng-model="vm.account.designation" required />
+                        <strong>Teacher</strong>
+                        <span>Manage courses</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="name">Full name</label>
+                <input class="input" id="name" name="name" type="text" autocomplete="name"
                        ng-model="vm.account.name" required ng-minlength="2" maxlength="100" />
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="dob">Date of birth</label>
-                <input class="form-control" id="dob" name="dob" type="date"
-                       ng-model="vm.account.dateOfBirth" max="{{ vm.maxDate }}" required />
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="designation">Designation</label>
-                <select class="form-select" id="designation" name="designation"
-                        ng-model="vm.account.designation"
-                        ng-options="d for d in vm.designations" required></select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="regEmail">Email</label>
-                <input class="form-control" id="regEmail" name="email" type="email"
-                       ng-model="vm.account.email" required />
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="regPassword">Password (min 6 characters)</label>
-                <input class="form-control" id="regPassword" name="password" type="password"
-                       ng-model="vm.account.password" required ng-minlength="6" />
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="confirmPassword">Confirm password</label>
-                <input class="form-control" id="confirmPassword" name="confirmPassword" type="password"
-                       ng-model="vm.account.confirmPassword" required />
-            </div>
-            <button class="btn btn-success w-100" id="registerBtn" type="submit"
-                    ng-disabled="registerForm.$invalid || vm.loading">
-                {{ vm.loading ? 'Creating...' : 'Register' }}
-            </button>
-        </form>
 
-        <p class="mt-3 mb-0 text-center">
-            Already registered? <a href="#!/login">Login</a>
-        </p>
-    </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="dob">Date of birth</label>
+                    <input class="input" id="dob" name="dob" type="date"
+                           ng-model="vm.account.dateOfBirth" max="{{ vm.maxDate }}" required />
+                </div>
+                <div class="field">
+                    <label for="regEmail">Email</label>
+                    <input class="input" id="regEmail" name="email" type="email" autocomplete="email"
+                           ng-model="vm.account.email" required />
+                    <span class="field-error" ng-if="registerForm.email.$touched && registerForm.email.$error.email">
+                        Enter an email like name@school.com
+                    </span>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="regPassword">Password <span class="hint">(6+ characters)</span></label>
+                    <input class="input" id="regPassword" name="password" type="password" autocomplete="new-password"
+                           ng-model="vm.account.password" required ng-minlength="6" />
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Confirm password</label>
+                    <input class="input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                           ng-model="vm.account.confirmPassword" required />
+                    <span class="field-error"
+                          ng-if="registerForm.confirmPassword.$touched && vm.account.confirmPassword !== vm.account.password">
+                        Passwords don't match
+                    </span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="registerBtn" type="submit"
+                    ng-disabled="registerForm.$invalid || vm.loading">
+                {{ vm.loading ? 'Creating account…' : 'Create account' }}
+            </button>
+
+            <p class="auth-switch">
+                Already registered? <a href="#!/login">Log in</a>
+            </p>
+        </form>
+    </section>
 </div>
