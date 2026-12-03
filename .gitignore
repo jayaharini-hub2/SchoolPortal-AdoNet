@@ -23,10 +23,15 @@ PublishProfiles/*.pubxml.user
 appsettings.*.local.json
 *.pfx
 
-# ---- Node / Karma ----
+# ---- Node / Karma / TypeScript ----
 node_modules/
 npm-debug.log*
 coverage/
+SchoolPortal.Client/.test-build/
+
+# JavaScript compiled from SchoolPortal.Client/src/*.ts (re-created on every build)
+SchoolPortal.Api/wwwroot/app/**/*.js
+SchoolPortal.Api/wwwroot/app/**/*.js.map
 
 # ---- OS ----
 Thumbs.db

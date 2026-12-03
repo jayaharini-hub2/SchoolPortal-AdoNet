@@ -1,4 +1,4 @@
-# Step-by-Step Guide: ADO.NET + AngularJS Full-Stack App
+# Step-by-Step Guide: ADO.NET + AngularJS (TypeScript) Full-Stack App
 
 Follow the phases in order. Each phase ends with a **Git checkpoint**, so your GitHub history shows the work step by step.
 
@@ -6,7 +6,7 @@ Follow the phases in order. Each phase ends with a **Git checkpoint**, so your G
 > - The "records" Teachers manage are **Courses** (Code, Title, Description, Credits). Each course is linked to the Teacher who created it (this gives you a real JOIN and an ER relationship).
 > - **.NET 8** (LTS). If your Visual Studio only offers .NET 9 or 10, pick that and change `net8.0` to `net9.0` / `net10.0` in both `.csproj` files.
 > - As the spec says, anyone can register as Student or Teacher. There is no approval step.
-> - The AngularJS app is served by the Web API itself (from `wwwroot`), so **one F5 in IIS Express runs the whole app**. This also avoids CORS problems.
+> - The frontend is **AngularJS 1.8 written in TypeScript**. You write `.ts` files in `SchoolPortal.Client/src`, and the TypeScript compiler turns them into `.js` files in `SchoolPortal.Api/wwwroot/app`. The Web API serves those files, so **one F5 in IIS Express runs the whole app** and there are no CORS problems.
 
 ---
 
@@ -30,10 +30,12 @@ SchoolPortal/                          <- Git repository root
 │   ├── Models/       (User, Course, Roles)
 │   ├── Services/     (AuthService, CourseService, TokenService, PasswordHasher, JwtSettings)
 │   ├── Properties/launchSettings.json
-│   ├── wwwroot/                       <- AngularJS frontend
+│   ├── wwwroot/                       <- what the browser loads
 │   │   ├── index.html
 │   │   ├── css/site.css
-│   │   └── app/ (app.module.js, services/, controllers/, views/)
+│   │   └── app/
+│   │       ├── views/ (login.html, register.html, courses.html)
+│   │       └── *.js                   <- GENERATED from SchoolPortal.Client/src (not in Git)
 │   ├── appsettings.json
 │   ├── Program.cs
 │   └── SchoolPortal.Api.csproj
@@ -42,16 +44,22 @@ SchoolPortal/                          <- Git repository root
 │   ├── Services/ (CourseServiceTests, AuthServiceTests)
 │   ├── Controllers/CoursesControllerTests.cs
 │   └── Middleware/ExceptionHandlingMiddlewareTests.cs
-└── SchoolPortal.Client.Tests/         <- Jasmine + Karma
-    ├── package.json
+└── SchoolPortal.Client/               <- AngularJS frontend in TypeScript + Jasmine/Karma tests
+    ├── package.json                   <- npm scripts: build, watch, test
+    ├── tsconfig.json                  <- compiles src/ -> SchoolPortal.Api/wwwroot/app/
+    ├── tsconfig.spec.json             <- compiles src/ + specs/ -> .test-build/ for Karma
     ├── karma.conf.js
-    └── specs/ (auth.service, course.service, course.controller, login.controller)
+    ├── src/
+    │   ├── app.module.ts, models.ts
+    │   ├── services/ (auth.service, auth.interceptor, course.service, api-error.service)
+    │   └── controllers/ (nav, login, register, course)
+    └── specs/ (test-helpers, auth.service, course.service, course.controller, login.controller)
 ```
 
 **How a request flows (MVC / Web API layers):**
 
 ```
-AngularJS (view + controller) --$http + JWT--> CoursesController --> CourseService --> CourseRepository --ADO.NET--> SQL Server
+AngularJS/TS (view + controller) --$http + JWT--> CoursesController --> CourseService --> CourseRepository --ADO.NET--> SQL Server
                                                  (HTTP only)        (validation,       (SqlConnection, SqlCommand,
                                                                      business rules)     SqlDataReader, SqlDataAdapter)
 ```
@@ -64,7 +72,7 @@ AngularJS (view + controller) --$http + JWT--> CoursesController --> CourseServi
 |---|---|
 | **Visual Studio Community 2022** (or newer) | In the installer, tick the **ASP.NET and web development** workload. This includes IIS Express, the .NET 8 SDK and SQL Server **LocalDB**. |
 | **SQL Server Management Studio (SSMS)** | To run the SQL scripts and look at data. |
-| **Node.js LTS** | Only needed for the Jasmine/Karma tests. Check with `node -v`. |
+| **Node.js LTS** | Needed to compile the TypeScript frontend and to run the Jasmine/Karma tests. Check with `node -v` and `npm -v`. You don't install TypeScript globally: `npm install` in Phase 5 installs the right version into the project. |
 | **Git** | Check with `git --version`. Set your name once: `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"` |
 | **Google Chrome** | Karma runs the frontend tests in headless Chrome. |
 
@@ -259,37 +267,97 @@ git commit -m "Configure connection string and JWT settings for local IIS Expres
 
 ---
 
-## Phase 5: AngularJS frontend
+## Phase 5: AngularJS frontend in TypeScript
 
 **Branch:** `feature/frontend`
 
-### 5.1 Paste the files
-Create a `wwwroot` folder inside `SchoolPortal.Api` if it doesn't exist, then copy everything from the zip's `SchoolPortal.Api/wwwroot/` into it:
+**How it works:** you write and edit **only** the `.ts` files in `SchoolPortal.Client/src`. Running `npm run build` (or simply building in Visual Studio, see 5.3) compiles them into `.js` files in `SchoolPortal.Api/wwwroot/app/`, which `index.html` loads. The generated `.js` files are **not** committed to Git; they are re-created on every build.
+
+### 5.1 Update `.gitignore`
+Replace your `.gitignore` with the one from the zip. It adds these lines so the generated files stay out of Git:
+```
+SchoolPortal.Client/.test-build/
+SchoolPortal.Api/wwwroot/app/**/*.js
+SchoolPortal.Api/wwwroot/app/**/*.js.map
+```
+
+### 5.2 Paste the files
+
+**a) The pages (HTML/CSS)** go into the API project. Create `SchoolPortal.Api/wwwroot` if it doesn't exist and copy from the zip's `SchoolPortal.Api/wwwroot/`:
 
 | File | Purpose |
 |---|---|
-| `index.html` | Loads AngularJS 1.8 + ngRoute (CDN), Bootstrap, and all app scripts. Contains the navbar and `ng-view`. |
+| `index.html` | Loads AngularJS 1.8 + ngRoute (CDN), Bootstrap, and the compiled app scripts. Contains the navbar and `ng-view`. |
 | `css/site.css` | Small style tweaks |
-| `app/app.module.js` | Module `schoolApp`, routes (`/login`, `/register`, `/courses`), registers the interceptor, **route guard** |
-| `app/services/auth.service.js` | register / login / logout, stores token + role in `localStorage` |
-| `app/services/auth.interceptor.js` | **HTTP interceptor**: adds `Authorization: Bearer <token>`; on 401 logs out |
-| `app/services/course.service.js` | `$http` calls for CRUD |
-| `app/services/api-error.service.js` | Turns error responses into readable messages |
-| `app/controllers/*.controller.js` | Nav, Login, Register, Course controllers (`controllerAs: 'vm'`) |
-| `app/views/*.html` | Login, Register, Courses pages |
+| `app/views/login.html`, `register.html`, `courses.html` | The page templates (`courses.html` has the role-based `ng-if="vm.isTeacher"` buttons) |
 
-### 5.2 Run and try it
+**b) The TypeScript project** goes next to the other projects. Copy the whole **`SchoolPortal.Client`** folder from the zip into your repo root (next to `SchoolPortal.sln`). Don't copy `node_modules` or `.test-build` if you see them; they get created.
+
+| File in `SchoolPortal.Client/` | Purpose |
+|---|---|
+| `package.json` | Dependencies (TypeScript, AngularJS type definitions, Karma…) and the `build`, `watch`, `test` scripts |
+| `tsconfig.json` | Compiler settings: `strict` mode, `src/` → `../SchoolPortal.Api/wwwroot/app/` |
+| `src/models.ts` | **TypeScript interfaces**: `Course`, `CourseForm`, `AuthSession`, `Role = 'Student' \| 'Teacher'`… |
+| `src/app.module.ts` | Module `schoolApp`, routes, registers the interceptor, **route guard** |
+| `src/services/auth.service.ts` | `AuthService` class: register / login / logout, stores token + role in `localStorage` |
+| `src/services/auth.interceptor.ts` | **HTTP interceptor**: adds `Authorization: Bearer <token>`; on 401 logs out |
+| `src/services/course.service.ts` | `CourseService` class: typed `$http` calls (`IPromise<Course[]>` …) |
+| `src/services/api-error.service.ts` | Turns error responses into readable messages |
+| `src/controllers/*.controller.ts` | `NavController`, `LoginController`, `RegisterController`, `CourseController` classes |
+
+**TypeScript + AngularJS pattern used everywhere** (you'll be asked about it):
+```ts
+namespace SchoolPortal {
+    export class CourseService {
+        static $inject = ['$http', 'API_BASE_URL'];          // tells AngularJS what to inject
+        constructor(private readonly $http: angular.IHttpService, apiBaseUrl: string) { ... }
+        getAll(): angular.IPromise<Course[]> { ... }          // typed return value
+    }
+    angular.module('schoolApp').service('CourseService', CourseService);
+}
+```
+- `static $inject` keeps dependency injection working after minification.
+- `angular.IHttpService`, `angular.IPromise<T>` and the others come from `@types/angular`.
+- `namespace SchoolPortal` keeps the classes out of the global scope. The compiled files are plain browser scripts, so no module bundler is needed.
+
+### 5.3 Install and compile
+1. Open a terminal **in `SchoolPortal.Client`** and run:
+   ```bash
+   npm install
+   npm run build
+   ```
+   No output from `npm run build` means **no errors**. Check that `SchoolPortal.Api/wwwroot/app/` now has `app.module.js`, `services/*.js` and `controllers/*.js`.
+2. **Automatic compile on F5:** if you replaced `SchoolPortal.Api.csproj` with the one from the zip in Phase 3, this is already set up. Otherwise open `SchoolPortal.Api.csproj` and paste this just before `</Project>`:
+   ```xml
+   <PropertyGroup>
+     <ClientDir>$(MSBuildProjectDirectory)\..\SchoolPortal.Client</ClientDir>
+   </PropertyGroup>
+
+   <Target Name="BuildTypeScriptClient" BeforeTargets="Build">
+     <Warning Condition="!Exists('$(ClientDir)\node_modules')"
+              Text="TypeScript frontend NOT compiled: open a terminal in SchoolPortal.Client and run 'npm install' once." />
+     <Exec Condition="Exists('$(ClientDir)\node_modules')"
+           Command="npm run build"
+           WorkingDirectory="$(ClientDir)" />
+   </Target>
+   ```
+   Now every **Build** or **F5** in Visual Studio compiles the TypeScript first. A TypeScript error shows up in the **Error List** and stops the build, just like a C# error.
+3. **While developing**, you can run `npm run watch` in a terminal. It recompiles every time you save a `.ts` file. Then just refresh the browser (Ctrl+F5).
+
+### 5.4 Run and try it
 1. Press **F5** (IIS Express). The browser opens the **Login** page.
 2. **Register** a Student (e.g. `amy@test.com`), log in → Courses page shows the list, a blue "read-only access" message, and **no** Add/Edit/Delete buttons.
 3. **Logout**, log in as the Teacher → **+ Add Course**, **Edit** and **Delete** buttons appear. Add, edit and delete a course.
 4. Try a wrong password → "Invalid email or password." Try registering the same email twice → "An account with this email already exists."
+5. **See TypeScript at work:** in `course.controller.ts`, change `this.courses = courses;` to `this.courses = 'oops';` and run `npm run build`. You get `Type 'string' is not assignable to type 'Course[]'`. Plain JavaScript would only fail in the browser. Undo the change.
 
-> Hiding buttons is only for a nicer UI. Real security is the `[Authorize(Roles = "Teacher")]` on the API, which you proved in Phase 4.6.
+> Hiding buttons is only for a nicer UI. Real security is the `[Authorize(Roles = "Teacher")]` on the API, which you proved in Phase 4.3.
 
 **Git checkpoint:**
 ```bash
+git status        # check: NO wwwroot/app/*.js files listed, only .ts / .html / config files
 git add .
-git commit -m "Add AngularJS frontend with JWT interceptor and role-based UI"
+git commit -m "Add AngularJS frontend in TypeScript with JWT interceptor and role-based UI"
 ```
 Push, PR, merge.
 
@@ -348,20 +416,40 @@ Push, PR, merge.
 
 ---
 
-## Phase 7: Frontend unit tests (Jasmine + Karma)
+## Phase 7: Frontend unit tests (Jasmine + Karma, in TypeScript)
 
 **Branch:** `feature/frontend-tests`
 
-1. In the repo root create a folder **`SchoolPortal.Client.Tests`** (a plain folder, not a Visual Studio project).
-2. Copy into it from the zip: `package.json`, `karma.conf.js`, and the `specs` folder (4 files).
-3. Open a terminal **in that folder** and run:
+1. The specs are already inside the `SchoolPortal.Client` folder you copied in Phase 5:
+   - `karma.conf.js` and `tsconfig.spec.json`
+   - `specs/test-helpers.ts`, `specs/auth.service.spec.ts`, `specs/course.service.spec.ts`, `specs/course.controller.spec.ts`, `specs/login.controller.spec.ts`
+
+   If you skipped them, copy them now.
+2. In a terminal **in `SchoolPortal.Client`**:
    ```bash
-   npm install
    npm test
    ```
-4. Expected result: **`Executed 24 of 24 SUCCESS`**.
+   This does two things:
+   - `tsc -p tsconfig.spec.json` compiles `src/*.ts` and `specs/*.ts` into `.test-build/`. A type error in a test stops here.
+   - `karma start` opens headless Chrome, loads AngularJS + angular-mocks + the compiled code + the HTML views, and runs Jasmine.
+3. Expected result: **`Executed 24 of 24 SUCCESS`**.
 
-`node_modules` is in `.gitignore`. Never commit it; teammates just run `npm install`.
+`node_modules` and `.test-build` are in `.gitignore`. Never commit them; teammates just run `npm install`.
+
+**What a TypeScript spec looks like:**
+```ts
+beforeEach(angular.mock.module('schoolApp', 'templates'));
+
+beforeEach(angular.mock.inject((_CourseService_: SchoolPortal.CourseService,
+                                _$httpBackend_: angular.IHttpBackendService) => { ... }));
+
+it('getAll() returns the course list on SUCCESS', () => {
+    $httpBackend.expectGET('/api/courses').respond(200, [{ id: 1, code: 'CS101', ... }]);   // Arrange
+    courseService.getAll().then(data => { courses = data; });                                 // Act
+    $httpBackend.flush();
+    expect(courses[0].code).toBe('CS101');                                                     // Assert
+});
+```
 
 | Requirement | Specs |
 |---|---|
@@ -375,7 +463,7 @@ Push, PR, merge.
 **Git checkpoint:**
 ```bash
 git add .
-git commit -m "Add Jasmine + Karma unit tests for AngularJS services and controllers"
+git commit -m "Add Jasmine + Karma unit tests in TypeScript for AngularJS services and controllers"
 ```
 Push, PR, merge.
 
@@ -389,7 +477,7 @@ The **IIS Express** profile in `launchSettings.json` hosts the API **and** the A
 ### 8.2 Full local IIS (optional, if your manager wants "deploy using IIS")
 1. **Turn on IIS:** Windows search → *Turn Windows features on or off* → tick **Internet Information Services** → OK.
 2. Install the **ASP.NET Core 8 Hosting Bundle** (from Microsoft's .NET 8 download page), then restart.
-3. **Publish:** right-click `SchoolPortal.Api` → **Publish** → **Folder** → `C:\inetpub\SchoolPortal` → Finish → **Publish**.
+3. **Publish:** first **Build → Rebuild Solution** (this compiles the TypeScript into `wwwroot/app`), then right-click `SchoolPortal.Api` → **Publish** → **Folder** → `C:\inetpub\SchoolPortal` → Finish → **Publish**. Check that `C:\inetpub\SchoolPortal\wwwroot\app\app.module.js` exists.
 4. **IIS Manager** (`inetmgr`):
    - **Application Pools → Add**: name `SchoolPortalPool`, .NET CLR version **No Managed Code**.
    - **Sites → Add Website**: name `SchoolPortal`, pool `SchoolPortalPool`, physical path `C:\inetpub\SchoolPortal`, port `8080`.
@@ -417,7 +505,7 @@ The **IIS Express** profile in `launchSettings.json` hosts the API **and** the A
 2. Run both suites:
    ```bash
    dotnet test
-   cd SchoolPortal.Client.Tests && npm test
+   cd SchoolPortal.Client && npm test
    ```
 3. `CreateAsync_InvalidValues_ThrowsBadRequest` (the "credits = 11" row) now **fails**. That's regression testing catching a changed rule. Undo the change and re-run → all green.
 4. Final steps:
@@ -434,7 +522,7 @@ The **IIS Express** profile in `launchSettings.json` hosts the API **and** the A
 
 | Assignment item | Where it's done |
 |---|---|
-| VS Community, ASP.NET Core Web API, SQL Server, AngularJS | Phases 3, 2, 5 |
+| VS Community, ASP.NET Core Web API, SQL Server, AngularJS | Phases 3, 2, 5 (AngularJS written in TypeScript) |
 | IIS Express local host | `launchSettings.json`, Phase 4 / 8.1 |
 | Git + GitHub check-in/check-out, push/pull | Phase 1.4 routine, a branch + PR per phase |
 | ADO.NET: SqlConnection, SqlCommand, SqlDataReader, SqlDataAdapter + DataSet | `CourseRepository.cs`, `UserRepository.cs` |
@@ -445,14 +533,14 @@ The **IIS Express** profile in `launchSettings.json` hosts the API **and** the A
 | Parameterized queries | Every `command.Parameters.Add(...)` |
 | xUnit + Moq, ≥5 tests, valid / edge / SqlException | `SchoolPortal.Api.Tests`, 47 cases |
 | Role tests (Student can't CRUD, Teacher can) | `CoursesControllerTests` role section |
-| Jasmine + Karma, ≥2 controllers/services, success / error / role UI, `$httpBackend` | `SchoolPortal.Client.Tests`, 24 specs |
+| Jasmine + Karma, ≥2 controllers/services, success / error / role UI, `$httpBackend` | `SchoolPortal.Client/specs`, 24 specs (TypeScript) |
 | MVC / Web API pattern, OOP | Models / Controllers / Services / Repositories, interfaces + DI |
 | SSMS, ER diagram, normalization, tables, joins & subqueries | Phase 2, `02_practice_queries.sql` |
-| JWT authentication | `TokenService`, `Program.cs`, `auth.interceptor.js` |
+| JWT authentication | `TokenService`, `Program.cs`, `auth.interceptor.ts` |
 | Roles: Student = Read, Teacher = CRUD | `[Authorize(Roles=…)]` + `ng-if="vm.isTeacher"` |
 | Hashed passwords | BCrypt in `PasswordHasher.cs` |
 | Registration: Name, DOB, Designation, Email, Password | `register.html`, `RegisterRequest`, `AuthService.RegisterAsync` |
-| HTTP interceptor sends JWT | `auth.interceptor.js` |
+| HTTP interceptor sends JWT | `auth.interceptor.ts` |
 | Role-based UI rendering | `courses.html` |
 | Deploy locally with IIS | Phase 8 |
 | Regression testing | Phase 9 |
@@ -469,7 +557,11 @@ The **IIS Express** profile in `launchSettings.json` hosts the API **and** the A
 | App crashes at start: `Jwt:Key … at least 32 characters` | Make the key longer in `appsettings.json`. |
 | 401 on every course call | Token missing or expired (60 min). Log in again. In Swagger, click Authorize again. |
 | 403 on POST/PUT/DELETE | You're logged in as a Student. That's correct behavior. |
-| Login page is blank / Angular not loading | `index.html` loads AngularJS from a CDN, so you need internet. Press F12 → Console to see errors. |
+| Login page is blank / Angular not loading | Press F12 → Console. **404 for `app/app.module.js`** → the TypeScript wasn't compiled: run `npm install` once and `npm run build` in `SchoolPortal.Client` (or Rebuild in VS). **`angular is not defined`** → no internet for the CDN. |
+| Build warning "TypeScript frontend NOT compiled" | Run `npm install` once in `SchoolPortal.Client`, then Rebuild. |
+| VS build error `'npm' is not recognized` | Node.js isn't on Visual Studio's PATH. Install Node.js LTS, then **restart Visual Studio**. |
+| TypeScript error, e.g. `TS2322: Type 'string' is not assignable…` | Fix the line shown in the `.ts` file (not the generated `.js`). Run `npm run build` to check. |
+| You edited a `.js` file in `wwwroot/app` and your change vanished | Those files are generated. Always edit the `.ts` file in `SchoolPortal.Client/src`. |
 | Browser shows old JS after changes | Hard refresh: **Ctrl + F5**. |
 | `npm test`: "No binary for ChromeHeadless" | Install Chrome, or point to Edge: `set CHROME_BIN=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` then `npm test`. |
 | Tests can't find `DefaultHttpContext` | Add the `FrameworkReference` from step 6.1.5. |
