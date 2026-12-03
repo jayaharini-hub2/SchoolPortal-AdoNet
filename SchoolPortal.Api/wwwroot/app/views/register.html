@@ -1,0 +1,49 @@
+<div class="card auth-card shadow-sm">
+    <div class="card-body p-4">
+        <h3 class="mb-3">Create an account</h3>
+
+        <div class="alert alert-danger" id="registerError" ng-if="vm.errorMessage">{{ vm.errorMessage }}</div>
+
+        <form name="registerForm" ng-submit="registerForm.$valid && vm.register()" novalidate>
+            <div class="mb-3">
+                <label class="form-label" for="name">Name</label>
+                <input class="form-control" id="name" name="name" type="text"
+                       ng-model="vm.account.name" required ng-minlength="2" maxlength="100" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="dob">Date of birth</label>
+                <input class="form-control" id="dob" name="dob" type="date"
+                       ng-model="vm.account.dateOfBirth" max="{{ vm.maxDate }}" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="designation">Designation</label>
+                <select class="form-select" id="designation" name="designation"
+                        ng-model="vm.account.designation"
+                        ng-options="d for d in vm.designations" required></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="regEmail">Email</label>
+                <input class="form-control" id="regEmail" name="email" type="email"
+                       ng-model="vm.account.email" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="regPassword">Password (min 6 characters)</label>
+                <input class="form-control" id="regPassword" name="password" type="password"
+                       ng-model="vm.account.password" required ng-minlength="6" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="confirmPassword">Confirm password</label>
+                <input class="form-control" id="confirmPassword" name="confirmPassword" type="password"
+                       ng-model="vm.account.confirmPassword" required />
+            </div>
+            <button class="btn btn-success w-100" id="registerBtn" type="submit"
+                    ng-disabled="registerForm.$invalid || vm.loading">
+                {{ vm.loading ? 'Creating...' : 'Register' }}
+            </button>
+        </form>
+
+        <p class="mt-3 mb-0 text-center">
+            Already registered? <a href="#!/login">Login</a>
+        </p>
+    </div>
+</div>

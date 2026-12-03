@@ -1,0 +1,28 @@
+{
+  "name": "schoolportal-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AngularJS frontend written in TypeScript. Compiles into SchoolPortal.Api/wwwroot/app.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch",
+    "test": "tsc -p tsconfig.spec.json && karma start karma.conf.js --single-run",
+    "test:watch": "tsc -p tsconfig.spec.json && karma start karma.conf.js"
+  },
+  "devDependencies": {
+    "@types/angular": "^1.8.9",
+    "@types/angular-mocks": "^1.7.4",
+    "@types/angular-route": "^1.7.6",
+    "@types/jasmine": "^5.1.4",
+    "angular": "1.8.3",
+    "angular-mocks": "1.8.3",
+    "angular-route": "1.8.3",
+    "jasmine-core": "^5.1.2",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-jasmine": "^5.1.0",
+    "karma-ng-html2js-preprocessor": "^1.0.0",
+    "karma-spec-reporter": "^0.0.36",
+    "typescript": "~5.6.3"
+  }
+}

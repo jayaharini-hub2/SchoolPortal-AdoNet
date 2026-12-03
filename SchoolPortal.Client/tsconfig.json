@@ -1,0 +1,16 @@
+{
+  // Compiles src/**/*.ts  ->  SchoolPortal.Api/wwwroot/app/**/*.js
+  // (same file names the browser loads from index.html)
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["ES2017", "DOM"],
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "../SchoolPortal.Api/wwwroot/app",
+    "types": ["angular", "angular-route"]
+  },
+  "include": ["src/**/*.ts"]
+}

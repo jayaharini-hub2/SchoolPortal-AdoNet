@@ -1,0 +1,17 @@
+body {
+    background: #f5f6f8;
+}
+
+.auth-card {
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+.course-table td,
+.course-table th {
+    vertical-align: middle;
+}
+
+.actions-col {
+    width: 160px;
+}

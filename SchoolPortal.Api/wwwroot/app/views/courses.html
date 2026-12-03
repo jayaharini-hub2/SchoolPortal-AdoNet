@@ -1,0 +1,87 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Courses</h3>
+
+    <!-- TEACHER ONLY: add button -->
+    <button class="btn btn-primary" id="addCourseBtn"
+            ng-if="vm.isTeacher" ng-click="vm.startCreate()">
+        + Add Course
+    </button>
+</div>
+
+<!-- STUDENT ONLY: read-only notice -->
+<div class="alert alert-info" id="readOnlyNotice" ng-if="!vm.isTeacher">
+    You have read-only access. Only teachers can add, edit or delete courses.
+</div>
+
+<div class="alert alert-danger" id="courseError" ng-if="vm.errorMessage">{{ vm.errorMessage }}</div>
+<div class="alert alert-success" id="courseSuccess" ng-if="vm.successMessage">{{ vm.successMessage }}</div>
+
+<!-- TEACHER ONLY: add / edit form -->
+<div class="card mb-4 shadow-sm" id="courseFormCard" ng-if="vm.isTeacher && vm.showForm">
+    <div class="card-body">
+        <h5>{{ vm.editingId ? 'Edit course' : 'New course' }}</h5>
+        <form name="courseForm" ng-submit="courseForm.$valid && vm.save()" novalidate>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="code">Code</label>
+                    <input class="form-control" id="code" name="code" ng-model="vm.form.code"
+                           required maxlength="20" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="title">Title</label>
+                    <input class="form-control" id="title" name="title" ng-model="vm.form.title"
+                           required maxlength="150" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="credits">Credits (1-10)</label>
+                    <input class="form-control" id="credits" name="credits" type="number"
+                           ng-model="vm.form.credits" min="1" max="10" required />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2"
+                              ng-model="vm.form.description" maxlength="1000"></textarea>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-success" id="saveCourseBtn" type="submit"
+                        ng-disabled="courseForm.$invalid || vm.saving">Save</button>
+                <button class="btn btn-secondary" type="button" ng-click="vm.cancel()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div ng-if="vm.loading" class="text-muted">Loading...</div>
+
+<table class="table table-striped bg-white shadow-sm course-table" id="courseTable"
+       ng-if="!vm.loading && vm.courses.length">
+    <thead class="table-dark">
+        <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Credits</th>
+            <th>Description</th>
+            <th>Created by</th>
+            <th class="actions-col" ng-if="vm.isTeacher">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr class="course-row" ng-repeat="course in vm.courses track by course.id">
+            <td>{{ course.code }}</td>
+            <td>{{ course.title }}</td>
+            <td>{{ course.credits }}</td>
+            <td>{{ course.description }}</td>
+            <td>{{ course.createdByName }}</td>
+            <!-- TEACHER ONLY: edit / delete -->
+            <td ng-if="vm.isTeacher">
+                <button class="btn btn-sm btn-outline-primary edit-btn" ng-click="vm.startEdit(course)">Edit</button>
+                <button class="btn btn-sm btn-outline-danger delete-btn" ng-click="vm.remove(course)">Delete</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p class="text-muted" id="noCourses" ng-if="!vm.loading && !vm.courses.length && !vm.errorMessage">
+    No courses yet.
+</p>
