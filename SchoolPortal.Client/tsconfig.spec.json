@@ -1,0 +1,11 @@
+{
+  // Compiles the app AND the specs into .test-build/ for Karma
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".test-build",
+    "sourceMap": false,
+    "types": ["angular", "angular-route", "angular-mocks", "jasmine"]
+  },
+  "include": ["src/**/*.ts", "specs/**/*.ts"]
+}
