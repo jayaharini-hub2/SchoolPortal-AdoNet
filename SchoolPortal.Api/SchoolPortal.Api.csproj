@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -16,5 +16,17 @@
   <ItemGroup>
     <Folder Include="Controllers\" />
   </ItemGroup>
+	
+	<PropertyGroup>
+		<ClientDir>$(MSBuildProjectDirectory)\..\SchoolPortal.Client</ClientDir>
+	</PropertyGroup>
+
+	<Target Name="BuildTypeScriptClient" BeforeTargets="Build">
+		<Warning Condition="!Exists('$(ClientDir)\node_modules')"
+				 Text="TypeScript frontend NOT compiled: open a terminal in SchoolPortal.Client and run 'npm install' once." />
+		<Exec Condition="Exists('$(ClientDir)\node_modules')"
+			  Command="npm run build"
+			  WorkingDirectory="$(ClientDir)" />
+	</Target>
 
 </Project>
